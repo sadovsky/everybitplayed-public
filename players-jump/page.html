@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>58 NES jumps, as dots</title>
+<style>
+  :root { color-scheme: dark; --ground: #0d0f14; --ink: #f1f1ee; --soft: #b9bcc4; --line: #2a2e38; --red: #e04a34; }
+  * { box-sizing: border-box; } body { margin: 0; padding: 28px clamp(14px, 3vw, 42px) 40px; background: var(--ground); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 52px); line-height: 1.05; letter-spacing: -.02em; } p { max-width: 68ch; margin: 0 0 16px; } a { color: inherit; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; } button { min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); background: none; color: var(--ink); font: 600 16px/1.2 system-ui, sans-serif; cursor: pointer; }
+  button[aria-pressed='true'] { background: var(--ink); color: var(--ground); } button:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  canvas { display: block; width: 100%; touch-action: manipulation; } #name { min-height: 3em; margin: 10px 0 0; } .soft { color: var(--soft); font-size: 15px; }
+</style></head><body>
+<h1>58 NES jumps, as dots</h1>
+<p>Every dot is the player of one game. They all leave the ground on the same frame, at the speed of the console. A line stands for one brick, 16 pixels.</p>
+<div class="bar"><button id="play"></button><button id="slow" aria-pressed="false">Slow motion</button><button id="tap" aria-pressed="false">Tap instead of hold</button><button id="arcs" aria-pressed="false">Draw the arcs</button></div>
+<p id="name" role="status"></p>
+<canvas id="c" tabindex="0" role="img" aria-label="58 dots, one for each game, jumping together. The left and right arrow keys choose a game."></canvas>
+<p class="soft">Heights measured by <a href="https://everybitplayed.com/">everybitplayed</a>. The same jumps with the games’ own characters: <a href="https://everybitplayed.com/nes/players-jump/">everybitplayed.com/nes/players-jump</a></p>
+<script>
+const JUMPS = /*JUMPS*/[];
+
+const FPS = 60.0988, WAIT = 26, BRICK = 16;               // the NES draws 60.0988 frames a second; WAIT is the rest between two jumps
+const $ = (id) => document.getElementById(id), canvas = $('c'), ctx = canvas.getContext('2d');
+let on = !matchMedia('(prefers-reduced-motion: reduce)').matches, slow = false, tap = false, arcs = false, pos = 0, last = 0, picked = -1, W = 0, H = 0;
+const curve = (j) => (tap ? j.tapped : j.held), highest = (list) => Math.max(...list);
+const TALLEST = Math.max(...JUMPS.map((j) => highest(j.held))), LONGEST = Math.max(...JUMPS.map((j) => j.held.length)) - 1;
+const LEFT = 26, FLOOR = 14;                               // room for the brick numbers and under the ground line
+
+function size() {
+  const names = innerWidth >= 1000 && !arcs, d = devicePixelRatio || 1; W = canvas.clientWidth; H = Math.min(620, Math.max(320, innerHeight * .62)) + (names ? 190 : 0);
+  canvas.style.height = H + 'px'; canvas.width = W * d; canvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw();
+}
+const ground = () => H - FLOOR - (innerWidth >= 1000 && !arcs ? 190 : 0), scale = () => (ground() - 16) / TALLEST;
+/* where a dot is: side by side, or moving to the right as time passes */
+const x = (i, frame) => (arcs ? LEFT + 8 + (frame / LONGEST) * (W - LEFT - 20) : LEFT + ((i + .5) / JUMPS.length) * (W - LEFT));
+const y = (height) => ground() - height * scale();
+const at = (list, frame) => list[Math.min(frame, list.length - 1)];
+
+function draw() {
+  const f = on || pos ? Math.min(Math.floor(pos), LONGEST) : -1;  // -1: standing still at the top, for visitors who asked for less motion
+  ctx.clearRect(0, 0, W, H); ctx.font = '13px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  for (let b = 0; b * BRICK <= TALLEST + 4; b++) { ctx.fillStyle = b ? '#2a2e38' : '#b9bcc4'; ctx.fillRect(LEFT, y(b * BRICK), W - LEFT, b ? 1 : 2); if (b) { ctx.fillStyle = '#b9bcc4'; ctx.fillText(b, 4, y(b * BRICK)); } }
+  const r = Math.max(2.4, Math.min(7, (W / JUMPS.length) * .32)), order = JUMPS.map((_, i) => i).sort((a, b) => (a === picked) - (b === picked));
+  for (const i of order) {
+    const j = JUMPS[i], list = curve(j), me = i === picked, best = highest(list), now = f < 0 ? list.indexOf(best) : f, color = me ? '#e04a34' : '#f1f1ee';
+    ctx.strokeStyle = ctx.fillStyle = color;
+    if (arcs) { ctx.globalAlpha = me ? 1 : .28; ctx.lineWidth = me ? 3 : 1; ctx.beginPath(); for (let k = 0; k <= Math.min(f < 0 ? LONGEST : now, list.length - 1); k++) ctx.lineTo(x(i, k), y(list[k])); ctx.stroke(); }
+    else { ctx.globalAlpha = me ? .9 : .4; ctx.fillRect(x(i, 0) - r, y(best) - 1, r * 2, 2); ctx.globalAlpha = me ? .5 : .16; ctx.fillRect(x(i, 0) - 1, y(at(list, now)), 2, ground() - y(at(list, now))); }
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x(i, Math.min(now, list.length - 1)), y(at(list, now)), me ? r * 1.4 : r, 0, 7); ctx.fill();
+    if (innerWidth >= 1000 && !arcs) { ctx.save(); ctx.translate(x(i, 0), ground() + 10); ctx.rotate(Math.PI / 2); ctx.fillStyle = me ? '#e04a34' : '#b9bcc4'; const t = j.game.length > 27 ? j.game.slice(0, 26) + '…' : j.game; ctx.fillText(t, 0, 0); ctx.restore(); }
+  }
+}
+function tick(now) {
+  if (on) { if (last) pos += Math.min(now - last, 100) / 1000 * FPS * (slow ? .25 : 1); last = now; if (pos >= LONGEST + WAIT) pos = 0; draw(); }
+  requestAnimationFrame(tick);
+}
+function pick(i) {
+  picked = i; const j = JUMPS[i]; if (!j) { $('name').textContent = 'Point at a dot, or tap it, to see which game it is.'; return draw(); }
+  const say = (l) => `${(highest(l) / BRICK).toFixed(1)} bricks high, ${l.length - 1} frames in the air`;
+  $('name').textContent = `${j.game}. Button held: ${say(j.held)}. Tapped: ${highest(j.held) === highest(j.tapped) ? 'exactly as high' : say(j.tapped)}.`; draw();
+}
+function find(e) {
+  const b = canvas.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top; if (!arcs) return Math.max(0, Math.min(JUMPS.length - 1, Math.floor((px - LEFT) / (W - LEFT) * JUMPS.length)));
+  let best = -1, near = 40; JUMPS.forEach((j, i) => curve(j).forEach((h, k) => { const d = Math.hypot(x(i, k) - px, y(h) - py); if (d < near) { near = d; best = i; } })); return best;
+}
+const label = () => { $('play').textContent = on ? 'Pause' : 'Play'; };
+$('play').onclick = () => { on = !on; last = 0; label(); draw(); };
+const toggle = (id, set) => { $(id).onclick = () => { const v = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', v); set(v); size(); }; };
+toggle('slow', (v) => { slow = v; }); toggle('tap', (v) => { tap = v; pos = 0; }); toggle('arcs', (v) => { arcs = v; pos = 0; });
+canvas.onpointermove = canvas.onpointerdown = (e) => { const i = find(e); if (i !== picked) pick(i); };
+canvas.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); pick((picked + d + JUMPS.length) % JUMPS.length); } };
+addEventListener('resize', size); label(); size(); pick(-1); requestAnimationFrame(tick);
+</script></body></html>
