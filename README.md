@@ -4,7 +4,7 @@ Code and data from [everybitplayed](https://everybitplayed.com/), a visual atlas
 
 | Folder | What it is |
 |---|---|
-| [`players-jump`](players-jump/) | 59 NES jumps, measured frame by frame and animated as dots |
+| [`players-jump`](players-jump/) | 60 NES jumps, measured frame by frame and animated as dots |
 
 The code and the measurements are under the [MIT license](LICENSE). There are no ROMs and no game graphics in this repository.
 
