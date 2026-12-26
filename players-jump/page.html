@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>60 NES jumps, as dots</title>
+<title>65 NES jumps, as dots</title>
 <style>
   :root { color-scheme: dark; --ground: #0d0f14; --ink: #f1f1ee; --soft: #b9bcc4; --line: #2a2e38; --red: #e04a34; }
   * { box-sizing: border-box; } body { margin: 0; padding: 28px clamp(14px, 3vw, 42px) 40px; background: var(--ground); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
@@ -9,11 +9,11 @@
   button[aria-pressed='true'] { background: var(--ink); color: var(--ground); } button:focus-visible, canvas:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   canvas { display: block; width: 100%; touch-action: manipulation; } #name { min-height: 3em; margin: 10px 0 0; } .soft { color: var(--soft); font-size: 15px; }
 </style></head><body>
-<h1>60 NES jumps, as dots</h1>
-<p>Every dot is the player of one game. They all leave the ground on the same frame, at the speed of the console. A line stands for one brick, 16 pixels.</p>
+<h1>65 NES jumps, as dots</h1>
+<p>Every dot is a player from a NES game. They all leave the ground on the same frame, at the speed of the console. A line stands for one brick, 16 pixels.</p>
 <div class="bar"><button id="play"></button><button id="slow" aria-pressed="false">Slow motion</button><button id="tap" aria-pressed="false">Tap instead of hold</button><button id="arcs" aria-pressed="false">Draw the arcs</button></div>
 <p id="name" role="status"></p>
-<canvas id="c" tabindex="0" role="img" aria-label="60 dots, one for each game, jumping together. The left and right arrow keys choose a game."></canvas>
+<canvas id="c" tabindex="0" role="img" aria-label="65 dots, one for each player, jumping together. The left and right arrow keys choose a player."></canvas>
 <p class="soft">Heights measured by <a href="https://everybitplayed.com/">everybitplayed</a>. The same jumps with the games’ own characters: <a href="https://everybitplayed.com/nes/players-jump/">everybitplayed.com/nes/players-jump</a></p>
 <script>
 const JUMPS = /*JUMPS*/[];
@@ -54,7 +54,7 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 function pick(i) {
-  picked = i; const j = JUMPS[i]; if (!j) { $('name').textContent = 'Point at a dot, or tap it, to see which game it is.'; return draw(); }
+  picked = i; const j = JUMPS[i]; if (!j) { $('name').textContent = 'Point at a dot, or tap it, to see who it is.'; return draw(); }
   const say = (l) => `${(highest(l) / BRICK).toFixed(1)} bricks high, ${l.length - 1} frames in the air`;
   $('name').textContent = `${j.game}. Button held: ${say(j.held)}. Tapped: ${highest(j.held) === highest(j.tapped) ? 'exactly as high' : say(j.tapped)}.`; draw();
 }

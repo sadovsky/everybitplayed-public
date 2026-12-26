@@ -1,6 +1,6 @@
-# 60 NES jumps, as dots
+# 65 NES jumps, as dots
 
-60 players from NES games jump at the same moment, each one a dot at its true height and speed. It is the plain version of [How high can your NES player jump?](https://everybitplayed.com/nes/players-jump/), which shows the games' own characters. There is no game art here, only measurements.
+65 players from NES games jump at the same moment, each one a dot at its true height and speed. It is the plain version of [How high can your NES player jump?](https://everybitplayed.com/nes/players-jump/), which shows the games' own characters. There is no game art here, only measurements.
 
 **To see it:** download the repository and open `players-jump/index.html`. It needs no server and no internet.
 
@@ -31,7 +31,7 @@
 
 We ran each game in an emulator, pressed the button from a script and read the player's height from the game's memory on every frame.
 
-- One standing jump from one place in each game, with the default character and no power-ups.
+- One standing jump from one place in each game, with the default character and no power-ups. *Super Mario Bros. 2* is here with all four of its characters, and *Metroid* twice: for the second jump we switched on the High Jump Boots in the game's memory.
 - Each list starts when the player first moves, so the delay between the button and the jump is not in it.
 - The shortest press is one frame. *Ghosts'n Goblins* and *Solomon's Key* ignore that, so theirs is three.
 - In a few games the jump button is Up. In *The Legend of Kage* he jumps in the open, away from the trees, because beside one he climbs it instead.
